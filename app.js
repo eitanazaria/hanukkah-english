@@ -123,6 +123,7 @@ function intro(d, st) {
     <div class="bigico">${st.icon}</div>
     <h1>${st.name}</h1>
     <p class="how">${st.how}</p>
+    <section class="rule howto">${helpHTML(st.game === 'mix' ? 'mix' : helpKey(st.items[0]))}</section>
     <section class="rule">
       <h2>${st.rule.title}</h2>
       ${st.rule.lines.map((l) => `<p>${l}</p>`).join('')}
@@ -144,9 +145,10 @@ function play(d, st) {
   let mastered = 0;
   const clock = () => { state.time[d.n] = (state.time[d.n] || 0) + Math.min(Date.now() - started, 20 * 60000); save(); };
   screen('play', `
-    <header class="bar"><button class="back" aria-label="יציאה"></button><div class="prog"><i></i></div><span class="count"></span></header>
+    <header class="bar"><button class="back" aria-label="יציאה"></button><div class="prog"><i></i></div><span class="count"></span><button class="helpbtn">עזרה</button></header>
     <main class="stage"></main>
     <div class="praise"></div>
+    <aside class="helpbox" hidden><div class="inner"><div class="body"></div><button class="cta">הבנתי, ממשיכים</button></div></aside>
     <aside class="sheet" hidden>
       <h2>עוד לא</h2><p class="why"></p>
       <p class="fix" dir="ltr"></p>
@@ -154,6 +156,9 @@ function play(d, st) {
     </aside>`);
   const stage = app.querySelector('.stage'), sheet = app.querySelector('.sheet'), praise = app.querySelector('.praise');
   app.querySelector('.back').onclick = () => { try { speechSynthesis.cancel(); } catch (e) {} clock(); home(); };
+  const helpbox = app.querySelector('.helpbox');
+  app.querySelector('.helpbtn').onclick = () => { helpbox.querySelector('.body').innerHTML = helpHTML(helpKey(window.__it)); helpbox.hidden = false; };
+  helpbox.querySelector('.cta').onclick = () => { helpbox.hidden = true; };
 
   function next() {
     app.querySelector('.prog i').style.width = (mastered / total) * 100 + '%';

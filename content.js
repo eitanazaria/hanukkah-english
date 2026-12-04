@@ -227,14 +227,14 @@ const G = {
       if (o.sub !== r.sub && o.rest !== r.rest && !others.some((x) => x.sub === o.sub || x.rest === o.rest)) others.push(o);
     }
     return who
-      ? { say: fullFn(r), q: 'על מי מדברים?', opts: [r.sub, others[0].sub, others[1].sub], ans: r.sub, rule: 'listen' }
-      : { say: fullFn(r), q: 'איך המשפט נגמר?', opts: [r.rest, others[0].rest, others[1].rest], ans: r.rest, rule: 'listen' };
+      ? { say: fullFn(r), q: 'על מי מדברים במשפט ששמעת?', opts: [r.sub, others[0].sub, others[1].sub], ans: r.sub, rule: 'listen' }
+      : { say: fullFn(r), q: 'מה המילים האחרונות במשפט ששמעת?', opts: [r.rest, others[0].rest, others[1].rest], ans: r.rest, rule: 'listen' };
   },
-  hearNow: (n, isNow) => ({ say: G.now(n, isNow).full, q: 'מתי זה קורה?', opts: ['עכשיו, ברגע זה', 'תמיד, כל פעם'], ans: isNow ? 'עכשיו, ברגע זה' : 'תמיד, כל פעם', he: true, rule: 'listen' }),
+  hearNow: (n, isNow) => ({ say: G.now(n, isNow).full, q: 'לפי מה ששמעת, מתי זה קורה?', opts: ['עכשיו, ברגע זה', 'תמיד, כל פעם'], ans: isNow ? 'עכשיו, ברגע זה' : 'תמיד, כל פעם', he: true, rule: 'listen' }),
   hearQ: (q) => {
     const a = (p) => `Yes, ${p} ${['he', 'she', 'it'].includes(p) ? 'does' : 'do'}.`;
     const pool = ['I', 'she', 'they', 'he', 'it', 'we'].filter((p) => p !== q.pro);
-    return { say: `${q.aux} ${q.sub} ${q.v} ${q.rest}?`, q: 'מה התשובה המתאימה?', opts: [a(q.pro), a(pool[q.v.length % 5]), `Yes, ${q.pro} ${q.t === 3 ? 'do' : 'does'}.`], ans: a(q.pro), rule: 'listen' };
+    return { say: `${q.aux} ${q.sub} ${q.v} ${q.rest}?`, q: 'שמעת שאלה. איזו תשובה מתאימה לה?', opts: [a(q.pro), a(pool[q.v.length % 5]), `Yes, ${q.pro} ${q.t === 3 ? 'do' : 'does'}.`], ans: a(q.pro), rule: 'listen' };
   },
 };
 const pick = (arr, idx) => idx.map((i) => arr[i]);
@@ -404,12 +404,12 @@ const negMix = (a, b) => NEGN.slice(a, b).flatMap((r, i) => [r, NEG3[a + i]]);
 
 const DAYS = [
   { n: 1, title: 'מי מקבל s?', learned: `אחרי <bdi dir="ltr">he, she, it</bdi> הפועל מקבל <bdi dir="ltr">s</bdi>. אחרי <bdi dir="ltr">I, you, we, they</bdi> הוא נשאר בלי.`, stations: [
-    pot('הסיר', 'מי מקבל s ומי לא', 'מופיעה מילה. לאיזה סיר היא נכנסת?', R.s, sortSubj(SUBJ1), POTS_S),
+    pot('הסיר', 'מי מקבל s ומי לא', 'מופיעה מילה. לאיזה סיר היא נכנסת?', R.s, sortSubj(SUBJ1).map((x) => ({ ...x, ask: 'הפועל שבא אחרי המילה הזאת מקבל s או לא?' })), POTS_S),
     rally('ראלי במטבח', 'לבחור את הפועל הנכון', R.s, POS.slice(0, 16).map(G.pos)),
     det(R.s, POS.slice(32, 46).map((r, i) => G.findPos(r, [3, 8, 12].includes(i)))),
     hear(span(0, 12).map((i) => G.hear(POS.slice(0, 32), i * 2 + (i % 2), fullPos, i % 2))),
     rally('ראלי על המגרש', 'טניס וחברות', R.s, POS.slice(16, 32).map(G.pos)),
-    pot('הסיר, רמה 2', 'שמות ארוכים יותר', 'קודם להחליף בראש ל-he, she, it או they. אחר כך לבחור סיר.', R.names, sortSubj(SUBJ2), POTS_S),
+    pot('הסיר, רמה 2', 'שמות ארוכים יותר', 'קודם להחליף בראש ל-he, she, it או they. אחר כך לבחור סיר.', R.names, sortSubj(SUBJ2).map((x) => ({ ...x, ask: 'הפועל שבא אחרי המילים האלה מקבל s או לא?' })), POTS_S),
     read(0),
     rally('המשחק על הנר', 'הכול ביחד', R.s, POS.slice(46, 60).map(G.pos), '🕯️'),
   ] },
@@ -435,7 +435,7 @@ const DAYS = [
   ] },
   { n: 4, title: "doesn't, והפועל נשאר פשוט", learned: `אחרי <bdi dir="ltr">he, she, it</bdi> שמים <bdi dir="ltr">doesn't</bdi>, והפועל אחריו בלי <bdi dir="ltr">s</bdi>.`, stations: [
     mix(),
-    pot('הסיר', "don't או doesn't", "מופיעה מילה. לאיזה סיר היא נכנסת?", R.doesnt, sortSubj(SUBJ3).map((x) => ({ ...x, rule: 'neg' })), POTS_NEG),
+    pot('הסיר', "don't או doesn't", "מופיעה מילה. לאיזה סיר היא נכנסת?", R.doesnt, sortSubj(SUBJ3).map((x) => ({ ...x, rule: 'neg', ask: "בשלילה, מה בא אחרי המילה הזאת: don't או doesn't?" })), POTS_NEG),
     rally("ראלי ה-doesn't", "don't או doesn't?", R.doesnt, negMix(0, 8).map(G.negAux)),
     rally('בלי s כפולה', "מה בא אחרי doesn't?", R.doesnt, NEG3.slice(8, 20).map(G.negBase)),
     det(R.doesnt, [...NEG3.slice(0, 6).map((r) => G.findNeg(r, 'double')), ...negMix(8, 11).map((r) => G.findNeg(r, 'aux'))]),
@@ -445,7 +445,7 @@ const DAYS = [
   ] },
   { n: 5, title: 'עכשיו או תמיד', learned: `<bdi dir="ltr">every day</bdi> זה פועל פשוט. <bdi dir="ltr">right now</bdi> זה <bdi dir="ltr">is</bdi> ועוד <bdi dir="ltr">ing</bdi>. אף פעם לא ing לבד.`, stations: [
     mix(),
-    pot('הסיר', 'מילות הזמן', 'כל מילה מספרת: תמיד או עכשיו?', R.now, MARKERS, POTS_NOW),
+    pot('הסיר', 'מילות הזמן', 'כל מילה מספרת: תמיד או עכשיו?', R.now, MARKERS.map((x) => ({ ...x, ask: 'המילה הזאת מספרת על משהו שקורה תמיד, או ממש עכשיו?' })), POTS_NOW),
     rally('ראלי הזמן', 'cooks או is cooking?', R.now, alt(NOW.slice(0, 12), G.now)),
     det(R.now, NOW.slice(12, 24).map(G.findNow), 'ing שלא במקום'),
     hear(NOW.slice(0, 10).map((n, i) => G.hearNow(n, i % 3 !== 0)), 'עכשיו או תמיד?'),
@@ -455,7 +455,7 @@ const DAYS = [
   ] },
   { n: 6, title: 'איך כותבים את ה-s', learned: `<bdi dir="ltr">watches, goes, does</bdi> עם <bdi dir="ltr">es</bdi>. <bdi dir="ltr">studies</bdi> עם <bdi dir="ltr">ies</bdi>. <bdi dir="ltr">plays</bdi> רק עם <bdi dir="ltr">s</bdi>.`, stations: [
     mix(),
-    pot('הסיר', 's או es?', 'איזו סיומת הפועל מקבל אחרי she?', R.es, ESVERBS, POTS_ES),
+    pot('הסיר', 's או es?', 'איזו סיומת הפועל מקבל אחרי she?', R.es, ESVERBS.map((x) => ({ ...x, ask: 'אחרי she, הפועל הזה מקבל s או es?' })), POTS_ES),
     rally('ראלי האיות', 'studys או studies?', R.es, pick(SPELL, [0, 1, 2, 3, 16, 17, 18, 24, 25, 26, 30, 5, 8, 20, 21, 27]).map(G.spell)),
     type('לכתוב נכון', 'הפועל אחרי she', R.es, pick(SPELL, [0, 1, 3, 4, 16, 19, 22, 24, 28, 31, 9, 11, 13, 23]).map(G.typeSpell)),
     S('type', '🎧', 'הכתבה', 'לשמוע ולכתוב', 'ללחוץ על הרמקול ולכתוב את המילה.', R.hear, WORDS.map(([w, he]) => G.word(w, he))),

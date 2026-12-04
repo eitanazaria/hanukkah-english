@@ -209,3 +209,19 @@ h1 { margin: 2px 0 0; font-size: 30px; font-weight: 800; line-height: 1.15; }
 .tip { background: #fff3da; border-radius: 12px; padding: 10px 12px; font-size: 16px !important; }
 .card .exam { color: var(--gold); font-weight: 700; }
 .reset { color: #c9b9a0; font-size: 14px; }
+
+/* ---------- instructions ---------- */
+.steps { margin: 0; padding: 0 22px 0 0; display: grid; gap: 8px; }
+.steps li { font-size: 17px; line-height: 1.45; padding-inline-start: 2px; }
+.steps li::marker { color: var(--coral); font-weight: 800; }
+#app.intro .rule.howto { margin-bottom: 14px; }
+#app.intro .bigico { font-size: 48px; margin-top: 0; }
+#app.intro .how { margin: 4px 0 14px; }
+.helpbtn { background: var(--gold); color: var(--ink); font-weight: 800; font-size: 14px; padding: 8px 13px; border-radius: 99px; flex: none; }
+.helpbox { position: fixed; inset: 0; z-index: 9; background: rgba(21, 20, 58, .55); display: grid; place-items: center; padding: 20px; }
+.helpbox[hidden] { display: none; }
+.helpbox .inner { background: #fff; border-radius: 24px; padding: 22px 20px 20px; width: 100%; max-width: 440px; max-height: 86dvh; overflow-y: auto; display: grid; gap: 16px; animation: in .25s ease-out; }
+.helpbox h2 { margin: 0 0 10px; color: var(--coral); font-size: 21px; }
+.stage .ask { font-size: 17px; line-height: 1.4; margin: 4px 6px 0; }
+.he.small { font-size: 21px; margin: 6px 0 0; }
+.court + .ask { margin-top: 14px; }
