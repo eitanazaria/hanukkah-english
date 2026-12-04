@@ -25,12 +25,20 @@ function pickVoice() {
   voice = vs.find((v) => /Samantha|Ava|Allison|Google US/i.test(v.name)) || vs[0];
 }
 if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+// iPhone notes: speech only starts after a tap (unlockVoice runs on every "start" tap), a cancel() right before
+// speak() swallows the sentence, and the utterance must stay referenced or it is dropped mid-sentence.
 function speak(text) {
+  const s = window.speechSynthesis; if (!s) return;
   try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.85; if (voice) u.voice = voice;
-    speechSynthesis.speak(u);
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.85; u.volume = 1; if (voice) u.voice = voice;
+    window.__utt = u;
+    const go = () => { try { s.resume(); s.speak(u); } catch (e) {} };
+    if (s.speaking || s.pending) { s.cancel(); setTimeout(go, 150); } else go();
   } catch (e) {}
+}
+function unlockVoice() {
+  const s = window.speechSynthesis; if (!s) return;
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'en-US'; window.__utt = u; s.cancel(); s.resume(); s.speak(u); } catch (e) {}
 }
 
 // ---------- hanukkiah ----------
@@ -122,7 +130,7 @@ function intro(d, st) {
     </section>
     <button class="cta">מתחילים</button>`);
   app.querySelector('.back').onclick = home;
-  app.querySelector('.cta').onclick = () => { tone([440], 0.05, 'sine', 0.01); play(d, st); };
+  app.querySelector('.cta').onclick = () => { tone([440], 0.05, 'sine', 0.01); unlockVoice(); play(d, st); };
 }
 
 // ---------- station runner ----------

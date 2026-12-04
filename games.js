@@ -101,7 +101,7 @@ const GAMES = {
       </form>`;
     const input = root.querySelector('.field');
     const sp = root.querySelector('.speaker');
-    if (sp) { sp.onclick = () => { speak(it.say); input.focus(); }; speak(it.say); }
+    if (sp) { sp.onclick = () => { speak(it.say); input.focus(); }; setTimeout(() => speak(it.say), 250); }
     setTimeout(() => input.focus(), 60);
     root.querySelector('form').onsubmit = (e) => {
       e.preventDefault();
@@ -120,7 +120,7 @@ const GAMES = {
       <p class="ask">${it.q}</p>
       ${optsHTML(shuffle(it.opts), 'list' + (it.he ? ' heb' : ''))}`;
     root.querySelector('.speaker').onclick = () => speak(it.say);
-    speak(it.say);
+    setTimeout(() => speak(it.say), 250);
     root.querySelectorAll('.opt').forEach((b) => b.onclick = () => {
       if (lock(root)) return;
       const ok = b.dataset.o === it.ans; b.classList.add(ok ? 'ok' : 'no');
