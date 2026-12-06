@@ -382,11 +382,43 @@ const R = {
   es: { title: 'איך כותבים את ה-s', lines: [`רוב הפעלים: רק ${E('s')}.`, `אחרי ${E('ch · sh · s · x · o')}: ${E('es')}.`, `עיצור ואחריו y: ${E('ies')}.`, `${E('have')} הופך ל-${E('has')}.`], examples: ['watch → <u>watches</u> · go → <u>goes</u>', 'study → <u>studies</u> · play → <u>plays</u>'] },
   q: { title: 'איך שואלים', lines: [`שאלה מתחילה ב-${E('Do')} או ב-${E('Does')}.`, `${E('Does')} עם he, she, it. ${E('Do')} עם כל השאר.`, 'והפועל נשאר פשוט, בלי s.'], examples: ['<u>Does</u> she play tennis?', '<u>Do</u> they play tennis?'] },
   mix: { title: 'חימום', lines: ['שאלות שחוזרות מהימים הקודמים.', 'מה שהיה קשה אתמול מופיע כאן שוב, עד שהוא נהיה קל.'], examples: [] },
+  say: { title: 'טיפים', lines: ['לדבר לאט וברור, קרוב לטלפון.', 'לא נורא אם המבטא לא מושלם. מה שחשוב זה שכל המילים ייאמרו.'], examples: ['She <u>plays</u> tennis.', 'I <u>don\'t</u> like onions.'] },
   read: { title: 'איך קוראים', lines: ['קודם לקרוא את כל הטקסט פעם אחת.', 'אחר כך, בכל שאלה, לחזור לטקסט ולמצוא את המשפט שעונה עליה.'], examples: [] },
   hear: { title: 'איך מקשיבים', lines: ['ללחוץ על הרמקול ולהקשיב.', 'אפשר להשמיע שוב כמה פעמים שרוצים.'], examples: [] },
   all: { title: 'הכול ביחד', lines: [`${E('he · she · it')}: s על הפועל, ובשלילה ${E("doesn't")}.`, `${E('I · you · we · they')}: בלי s, ובשלילה ${E("don't")}.`, 'אחרי don\'t ו-doesn\'t הפועל תמיד פשוט.'], examples: ['She <u>likes</u> tea. She <u>doesn\'t like</u> coffee.', 'We <u>like</u> tea. We <u>don\'t like</u> coffee.'] },
   exam: { title: 'המבחן', lines: ['עשרים משפטים, בדיוק כמו במבחן בכיתה.', 'בסוגריים כתוב הפועל. לכתוב אותו בצורה הנכונה.', `אם כתוב ${E('not')}, צריך ${E("don't")} או ${E("doesn't")}.`], examples: ['Tom ____ (like) dogs. → <u>likes</u>', 'Eva ____ (not work) here. → <u>doesn\'t work</u>'] },
 };
+
+
+// ---------- say it out loud: one set per day, short and easy for the phone to recognize ----------
+const SAY = [
+  [['My sister bakes cookies', 'אחותי אופה עוגיות'], ['I cook dinner with my mom', 'אני מבשלת ארוחת ערב עם אמא שלי'], ['Grandma makes the best soup', 'סבתא מכינה את המרק הכי טוב'],
+   ['We eat pizza on Thursdays', 'אנחנו אוכלות פיצה בימי חמישי'], ['Dad drinks coffee every morning', 'אבא שותה קפה כל בוקר'], ['She plays tennis every day', 'היא משחקת טניס כל יום'],
+   ['The cake smells so good', 'העוגה מריחה כל כך טוב'], ['I love my family', 'אני אוהבת את המשפחה שלי']],
+  [['My grandparents tell great stories', 'סבא וסבתא שלי מספרים סיפורים נהדרים'], ['My best friend lives near me', 'החברה הכי טובה שלי גרה לידי'], ['The girls in my class like music', 'הבנות בכיתה שלי אוהבות מוזיקה'],
+   ['My sister wants a new guitar', 'אחותי רוצה גיטרה חדשה'], ['Mom and Dad cook together', 'אמא ואבא מבשלים ביחד'], ['Our coach helps us every time', 'המאמן שלנו עוזר לנו כל פעם'],
+   ['The tennis lesson starts at five', 'שיעור הטניס מתחיל בחמש'], ['My friends come to my games', 'החברות שלי באות למשחקים שלי']],
+  [["I don't like onions", 'אני לא אוהבת בצל'], ["We don't eat soup in the summer", 'אנחנו לא אוכלות מרק בקיץ'], ["They don't play on Sundays", 'הם לא משחקים בימי ראשון'],
+   ["I don't drink coffee", 'אני לא שותה קפה'], ["My friends don't live far", 'החברות שלי לא גרות רחוק'], ["You don't talk a lot", 'את לא מדברת הרבה'],
+   ["We don't have school on Saturday", 'אין לנו בית ספר בשבת'], ["I don't give up", 'אני לא מוותרת']],
+  [["My sister doesn't like onions", 'אחותי לא אוהבת בצל'], ["Dad doesn't cook on Fridays", 'אבא לא מבשל בימי שישי'], ["Grandma doesn't eat sugar", 'סבתא לא אוכלת סוכר'],
+   ["The dog doesn't bite", 'הכלב לא נושך'], ["She doesn't watch TV in the morning", 'היא לא רואה טלוויזיה בבוקר'], ["He doesn't know the answer", 'הוא לא יודע את התשובה'],
+   ["My coach doesn't shout", 'המאמן שלי לא צועק'], ["The shop doesn't open on Saturday", 'החנות לא נפתחת בשבת']],
+  [['She cooks dinner every Friday', 'היא מבשלת ארוחת ערב כל יום שישי'], ['She is cooking dinner right now', 'היא מבשלת ארוחת ערב עכשיו'], ['I play tennis on Mondays', 'אני משחקת טניס בימי שני'],
+   ['I am playing tennis now', 'אני משחקת טניס עכשיו'], ['My sister sings every morning', 'אחותי שרה כל בוקר'], ['My sister is singing right now', 'אחותי שרה עכשיו'],
+   ['We watch a series every evening', 'אנחנו רואות סדרה כל ערב'], ['We are watching a series now', 'אנחנו רואות סדרה עכשיו']],
+  [['She goes to tennis on Mondays', 'היא הולכת לטניס בימי שני'], ['Dad watches football on TV', 'אבא רואה כדורגל בטלוויזיה'], ['She does her homework before dinner', 'היא מכינה שיעורי בית לפני ארוחת הערב'],
+   ['My sister studies English', 'אחותי לומדת אנגלית'], ['Grandpa washes the dishes', 'סבא שוטף את הכלים'], ['Mom teaches me new recipes', 'אמא מלמדת אותי מתכונים חדשים'],
+   ['She has a lot of friends', 'יש לה הרבה חברות'], ['Grandma enjoys our visits', 'סבתא נהנית מהביקורים שלנו']],
+  [['Do you play tennis', 'את משחקת טניס?'], ['Does your sister like pasta', 'אחותך אוהבת פסטה?'], ['Does Grandma make soup', 'סבתא מכינה מרק?'],
+   ['Do your friends like this series', 'החברות שלך אוהבות את הסדרה הזאת?'], ['Yes, she does', 'כן, היא כן'], ['No, they do not', 'לא, הם לא'],
+   ['Does your dad cook on Fridays', 'אבא שלך מבשל בימי שישי?'], ['Do you help at home', 'את עוזרת בבית?']],
+  [['I love my family', 'אני אוהבת את המשפחה שלי'], ['I play tennis and I love it', 'אני משחקת טניס ואני אוהבת את זה'], ['My sister and I cook together', 'אחותי ואני מבשלות ביחד'],
+   ['My grandparents love me', 'סבא וסבתא שלי אוהבים אותי'], ['I help my friends', 'אני עוזרת לחברות שלי'], ["I don't give up", 'אני לא מוותרת'],
+   ['My mom knows everything', 'אמא שלי יודעת הכול'], ['I practice every day', 'אני מתאמנת כל יום']],
+];
+const sayItems = (n) => SAY[n - 1].map(([en, he]) => ({ say: en + (/^(Do|Does) /.test(en) ? '?' : '.'), he, rule: 'speak',
+  why: 'לא כל המילים נקלטו. כדאי להקשיב למשפט, ואז להגיד אותו לאט וברור:', full: en + (/^(Do|Does) /.test(en) ? '?' : '.') }));
 
 // ---------- the eight days ----------
 const S = (game, icon, name, sub, how, rule, items, extra = {}) => ({ game, icon, name, sub, how, rule, items, ...extra });
@@ -395,6 +427,7 @@ const rally = (name, sub, rule, items, icon = '🎾') => S('choice', icon, name,
 const det = (rule, items, sub = 'למצוא את הטעות במשפט') => S('find', '🔍', 'הבלשית', sub, 'בכל משפט מסתתרת טעות אחת. ללחוץ על המילה הלא נכונה ולתקן.', rule, items);
 const pot = (name, sub, how, rule, items, pots) => S('sort', '🍲', name, sub, how, rule, items, { pots });
 const hear = (items, sub = 'להקשיב ולבחור') => S('hear', '🎧', 'אוזניות', sub, 'ללחוץ על הרמקול, להקשיב, ולבחור תשובה.', R.hear, items);
+const sayIt = (n) => S('say', '🎤', 'להגיד בקול', 'מדברים אנגלית', 'קוראים משפט באנגלית בקול, והאפליקציה מקשיבה.', R.say, sayItems(n), { id: `d${n}say` });
 const read = (i) => S('read', '📖', 'סיפור קצר', TEXTS[i].title, 'לקרוא את הטקסט ולענות על שש שאלות.', R.read, readItems(i));
 const type = (name, sub, rule, items, icon = '✏️') => S('type', icon, name, sub, 'לכתוב את הפועל בצורה הנכונה.', rule, items);
 const build = (name, sub, rule, items) => S('build', '🧩', name, sub, 'לסדר את המילים למשפט. מילה אחת מיותרת.', rule, items);
@@ -485,13 +518,15 @@ const DAYS = [
   ] },
 ];
 
+DAYS.forEach((d) => d.stations.splice(d.stations.length - 1, 0, sayIt(d.n)));
+
 // ids, and what every item needs to be replayed on its own in the warm-up
 const ITEMS = {};
-DAYS.forEach((d) => d.stations.forEach((st, si) => {
-  st.id = `d${d.n}s${si + 1}`; st.day = d.n;
+DAYS.forEach((d) => { let k = 0; d.stations.forEach((st) => {
+  st.id = st.id || `d${d.n}s${++k}`; st.day = d.n;
   st.items = st.items.map((it, i) => { const x = { ...it, id: `${st.id}-${i}`, g: st.game, pots: st.pots }; ITEMS[x.id] = x; return x; });
-}));
-const RULE_NAMES = { s3: 's אחרי he, she, it', sn: 'בלי s אחרי I, you, we, they', neg: "שלילה: don't ו-doesn't", ing: 'עכשיו או תמיד (ing)', spell: 'איות הסיומת', q: 'שאלות: Do ו-Does', read: 'הבנת הנקרא', listen: 'האזנה', write: 'בניית משפט', words: 'איות מילים', exam: 'המבחן המסכם' };
+}); });
+const RULE_NAMES = { s3: 's אחרי he, she, it', sn: 'בלי s אחרי I, you, we, they', neg: "שלילה: don't ו-doesn't", ing: 'עכשיו או תמיד (ing)', spell: 'איות הסיומת', q: 'שאלות: Do ו-Does', read: 'הבנת הנקרא', listen: 'האזנה', write: 'בניית משפט', words: 'איות מילים', exam: 'המבחן המסכם', speak: 'דיבור (להגיד בקול)' };
 const EXAM_BEFORE = 8; // points out of 40 in the class test
 
 if (typeof module !== 'undefined') module.exports = { DAYS, ITEMS, RULE_NAMES };

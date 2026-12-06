@@ -68,7 +68,7 @@ function hanukkiah(today, justLit) {
 }
 
 // ---------- helpers ----------
-const dayDone = (d) => d.stations.every((s) => state.st[s.id]?.done);
+const dayDone = (d) => state.lit.includes(d.n) || d.stations.every((s) => state.st[s.id]?.done);
 const currentDay = () => DAYS.find((d) => !dayDone(d)) || DAYS[DAYS.length - 1];
 const dayOpen = (d) => d.n === 1 || dayDone(DAYS[d.n - 2]);
 const stars = (n) => `<span class="stars">${'★'.repeat(n)}<i>${'★'.repeat(3 - n)}</i></span>`;
@@ -78,7 +78,7 @@ let viewDay = null;
 
 // The warm-up: what she missed on earlier days, topped up with a random mix of earlier items.
 function warmup(d) {
-  const ok = (it) => it && !['read', 'hear', 'mix'].includes(it.g) && !it.say && +it.id.slice(1, 2) < d.n;
+  const ok = (it) => it && !['read', 'hear', 'mix', 'say'].includes(it.g) && !it.say && +it.id.slice(1, 2) < d.n;
   const missed = Object.keys(state.miss).map((id) => ITEMS[id]).filter(ok).slice(-10);
   const pool = shuffle(Object.values(ITEMS).filter((it) => ok(it) && !missed.includes(it) && ['choice', 'find', 'sort'].includes(it.g)));
   return [...missed, ...pool].slice(0, 10);

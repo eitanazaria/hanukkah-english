@@ -148,6 +148,83 @@ const GAMES = {
   },
 };
 
+// ---------- say it out loud (speech recognition) ----------
+const getSR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
+const NUM = { 0: 'zero', 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten' };
+function sayWords(t) {
+  return t.toLowerCase().replace(/[‘’`]/g, "'")
+    .replace(/\b(\w+)n't\b/g, (m, w) => (w === 'can' ? 'can not' : w === 'won' ? 'will not' : w + ' not'))
+    .replace(/\bi'm\b/g, 'i am').replace(/\b(\w+)'s\b/g, '$1 is')
+    .replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean).map((w) => NUM[w] || w);
+}
+// which target words were heard, in order (longest common subsequence)
+function heardMask(target, heard) {
+  const n = target.length, m = heard.length, L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = target[i] === heard[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const mask = new Array(n).fill(false); let i = 0, j = 0;
+  while (i < n && j < m) { if (target[i] === heard[j]) { mask[i] = true; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+  return mask;
+}
+let micBlocked = false;
+GAMES.say = function (root, it, done) {
+  const shown = it.say.split(' ');
+  const target = sayWords(it.say);
+  let tries = 0, rec = null;
+  root.innerHTML = `
+    <p class="ask">לקרוא את המשפט בקול באנגלית. קודם אפשר לשמוע אותו.</p>
+    <p class="sent saywords" dir="ltr">${shown.map((w) => `<span class="w">${w}</span>`).join(' ')}</p>
+    <p class="he small">${it.he}</p>
+    <div class="sayrow"><button class="speaker" aria-label="להשמיע"></button><button class="mic" aria-label="לדבר"></button></div>
+    <p class="micnote">ללחוץ על המיקרופון ולהגיד את המשפט</p>
+    <p class="heard" dir="ltr"></p>
+    <div class="selfcheck" hidden><button class="cta">אמרתי את המשפט בקול</button></div>`;
+  const note = root.querySelector('.micnote'), mic = root.querySelector('.mic'), heardP = root.querySelector('.heard');
+  root.querySelector('.speaker').onclick = () => speak(it.say);
+  const selfMode = (why) => {
+    mic.hidden = true; note.innerHTML = why;
+    const box = root.querySelector('.selfcheck'); box.hidden = false;
+    box.querySelector('.cta').onclick = () => { if (!lock(root)) done(true); };
+  };
+  if (!getSR() || micBlocked) return selfMode(micBlocked ? 'המיקרופון לא זמין, אז מתרגלים בלי בדיקה: להקשיב, להגיד בקול, וללחוץ למטה.' : 'הטלפון הזה לא יודע להקשיב, אז מתרגלים בלי בדיקה: להקשיב, להגיד בקול, וללחוץ למטה.');
+  // map each shown word to its target-word positions, so a word like "don't" (two target words) is green only when both were heard
+  const spans = []; { let p = 0; shown.forEach((w) => { const c = sayWords(w).length; spans.push([p, p + c]); p += c; }); }
+  let lastMask = new Array(target.length).fill(false);
+  const isHeard = (k) => { const [a, b] = spans[k]; for (let x = a; x < b; x++) if (!lastMask[x]) return false; return b > a; };
+  const show = (mask) => { lastMask = mask; root.querySelectorAll('.saywords .w').forEach((el, k) => { el.classList.toggle('got', isHeard(k)); el.classList.toggle('miss', !isHeard(k) && tries > 0); }); };
+  mic.onclick = () => {
+    if (root.dataset.locked) return;
+    if (rec) { try { rec.stop(); } catch (e) {} return; }
+    try { speechSynthesis.cancel(); } catch (e) {}
+    const SR = getSR(); rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 3; rec.continuous = false;
+    let best = null, gotFinal = false;
+    mic.classList.add('on'); note.textContent = 'מקשיבה... לדבר עכשיו'; heardP.textContent = '';
+    rec.onresult = (e) => {
+      const r = e.results[e.results.length - 1];
+      let top = null;
+      for (let a = 0; a < r.length; a++) {
+        const mask = heardMask(target, sayWords(r[a].transcript)), score = mask.filter(Boolean).length / target.length;
+        if (!top || score > top.score) top = { mask, score, text: r[a].transcript };
+      }
+      best = top; heardP.textContent = '"' + top.text + '"'; show(top.mask);
+      if (r.isFinal) gotFinal = true;
+    };
+    rec.onerror = (e) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { micBlocked = true; rec = null; mic.classList.remove('on'); selfMode('האייפון לא נתן גישה למיקרופון. אפשר לאשר את זה בהגדרות של Safari. בינתיים: להקשיב, להגיד בקול, וללחוץ למטה.'); }
+    };
+    rec.onend = () => {
+      mic.classList.remove('on'); rec = null;
+      if (micBlocked || root.dataset.locked) return;
+      if (!best) { note.textContent = 'לא שמעתי כלום. ללחוץ שוב על המיקרופון ולדבר קרוב לטלפון.'; return; }
+      tries++;
+      show(best.mask);
+      if (best.score >= 0.8) { note.textContent = 'נשמע מצוין!'; lock(root); done(true); }
+      else if (tries < 3) { note.textContent = tries === 1 ? 'כמעט. המילים באדום לא נקלטו. להקשיב לרמקול ולנסות שוב.' : 'עוד ניסיון אחד. לאט וברור, מילה אחרי מילה.'; }
+      else { note.textContent = ''; lock(root); done(false); }
+    };
+    try { rec.start(); } catch (e) { mic.classList.remove('on'); rec = null; selfMode('המיקרופון לא נפתח. מתרגלים בלי בדיקה: להקשיב, להגיד בקול, וללחוץ למטה.'); }
+  };
+};
+
 // Step-by-step Hebrew instructions per game: shown on the station intro and behind the help button.
 const HELP = {
   choice: { title: 'איך משחקים בראלי', steps: ['קוראים את המשפט באנגלית. במקום אחת המילים יש קו ריק.', 'למטה יש שתי מילים. לוחצים על המילה שמתאימה לקו הריק.', 'תשובה נכונה מעבירה את הכדור לצד השני, והרצף גדל.', 'אם טעית, יופיע הסבר קצר בעברית, והשאלה תחזור עוד מעט כדי לנסות שוב.'] },
@@ -157,6 +234,7 @@ const HELP = {
   type: { title: 'איך כותבים את הפועל', steps: ['מופיע משפט באנגלית עם קו ריק. אחריו, בסוגריים, כתוב פועל. למשל (like).', 'צריך לכתוב במקלדת את הפועל בצורה שמתאימה למשפט: like או likes.', 'אם בסוגריים כתוב not, כותבים don\'t או doesn\'t ואחריו את הפועל. למשל: doesn\'t like.', 'כותבים רק את מה שחסר בקו, לא את כל המשפט.', 'בסוף לוחצים על "לבדוק".'] },
   dictation: { title: 'איך עושים הכתבה', steps: ['לוחצים על הרמקול האדום ושומעים מילה באנגלית.', 'מתחת לרמקול כתוב מה המילה אומרת בעברית.', 'כותבים את המילה באנגלית, אות אחרי אות.', 'אפשר ללחוץ על הרמקול שוב ושוב.', 'בסוף לוחצים על "לבדוק".'] },
   hear: { title: 'איך משחקים באוזניות', steps: ['לוחצים על הרמקול האדום הגדול ושומעים משפט באנגלית.', 'המשפט לא כתוב על המסך. צריך להבין אותו רק מהשמיעה.', 'אפשר ללחוץ על הרמקול שוב ושוב, כמה שצריך.', 'מתחת לרמקול יש שאלה בעברית על מה ששמעת. בוחרים את התשובה הנכונה.', 'אין קול? לבדוק שהטלפון לא על שקט ושהווליום פתוח.'] },
+  say: { title: 'איך מדברים', steps: ['מופיע משפט באנגלית, ומתחתיו מה הוא אומר בעברית.', 'לוחצים על הרמקול כדי לשמוע איך אומרים אותו. אפשר כמה פעמים.', 'לוחצים על המיקרופון ואומרים את המשפט בקול, לאט וברור.', 'מילים שהטלפון שמע נצבעות בירוק. מילים באדום לא נקלטו.', 'יש שלושה ניסיונות לכל משפט. בפעם הראשונה האייפון ישאל אם מותר להשתמש במיקרופון, ולוחצים "אישור".'] },
   read: { title: 'איך עונים על סיפור', steps: ['למעלה יש סיפור קצר באנגלית. קוראים אותו לאט. אפשר לגלול בתוכו.', 'מתחת לסיפור יש שאלה באנגלית.', 'חוזרים לסיפור ומחפשים את המשפט שעונה על השאלה.', 'בוחרים את התשובה הנכונה מהרשימה.', 'יש שש שאלות על אותו סיפור.'] },
   mix: { title: 'איך עובד החימום', steps: ['עשר שאלות קצרות מהימים הקודמים.', 'קודם מופיעות השאלות שהיו קשות לך, כדי לנסות אותן שוב.', 'השאלות הן מכמה סוגים. בכל מסך כתוב למעלה מה עושים.', 'לא בטוחה? הכפתור "עזרה" למעלה מסביר כל משחק.'] },
 };

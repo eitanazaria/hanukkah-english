@@ -225,3 +225,20 @@ h1 { margin: 2px 0 0; font-size: 30px; font-weight: 800; line-height: 1.15; }
 .stage .ask { font-size: 17px; line-height: 1.4; margin: 4px 6px 0; }
 .he.small { font-size: 21px; margin: 6px 0 0; }
 .court + .ask { margin-top: 14px; }
+
+/* ---------- say it ---------- */
+.saywords { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin: 18px 0 4px !important; }
+.saywords .w { transition: color .2s; border-bottom: 3px solid transparent; }
+.saywords .w.got { color: var(--mint); border-color: var(--mint); }
+.saywords .w.miss { color: var(--coral); border-color: var(--coral); }
+.sayrow { display: flex; justify-content: center; align-items: center; gap: 28px; margin-top: 18px; }
+.sayrow .speaker { width: 64px; height: 64px; margin: 0; background: #8d8aa8; box-shadow: 0 5px 0 #6f6c8c; }
+.sayrow .speaker::after { border-width: 15px 20px 15px 0; }
+.mic { width: 108px; height: 108px; border-radius: 50%; background: var(--mint); box-shadow: 0 6px 0 #1f9463; position: relative; }
+.mic::before { content: ''; position: absolute; left: 50%; top: 24%; width: 24%; height: 36%; margin-left: -12%; background: #fff; border-radius: 99px; }
+.mic::after { content: ''; position: absolute; left: 50%; top: 44%; width: 40%; height: 22%; margin-left: -20%; border: 4px solid #fff; border-top: 0; border-radius: 0 0 99px 99px; box-shadow: 0 14px 0 -10px #fff; }
+.mic.on { background: var(--coral); box-shadow: 0 6px 0 #d9483c; animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.07); } }
+.micnote { text-align: center; color: var(--soft); font-size: 17px; margin: 18px 6px 4px; min-height: 24px; }
+.heard { text-align: center; color: var(--soft); font-size: 16px; font-style: italic; min-height: 22px; margin: 0; }
+.selfcheck { margin-top: 18px; }
