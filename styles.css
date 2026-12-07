@@ -242,3 +242,5 @@ h1 { margin: 2px 0 0; font-size: 30px; font-weight: 800; line-height: 1.15; }
 .micnote { text-align: center; color: var(--soft); font-size: 17px; margin: 18px 6px 4px; min-height: 24px; }
 .heard { text-align: center; color: var(--soft); font-size: 16px; font-style: italic; min-height: 22px; margin: 0; }
 .selfcheck { margin-top: 18px; }
+
+.trail { display: block; margin-top: 8px; font-size: 11px; color: #b9b4c9; font-family: ui-monospace, monospace; }

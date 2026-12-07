@@ -165,7 +165,7 @@ function heardMask(target, heard) {
   while (i < n && j < m) { if (target[i] === heard[j]) { mask[i] = true; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
   return mask;
 }
-let micBlocked = false;
+let micBlocked = false, emptyTries = 0;
 GAMES.say = function (root, it, done) {
   const shown = it.say.split(' ');
   const target = sayWords(it.say);
@@ -191,31 +191,59 @@ GAMES.say = function (root, it, done) {
   let lastMask = new Array(target.length).fill(false);
   const isHeard = (k) => { const [a, b] = spans[k]; for (let x = a; x < b; x++) if (!lastMask[x]) return false; return b > a; };
   const show = (mask) => { lastMask = mask; root.querySelectorAll('.saywords .w').forEach((el, k) => { el.classList.toggle('got', isHeard(k)); el.classList.toggle('miss', !isHeard(k) && tries > 0); }); };
+  // iPhone notes: Safari's recognizer often ends at once with continuous=false, so we listen continuously and stop
+  // ourselves after a short silence. Sounds from the page (Web Audio, speech) can hold the audio session, so both are
+  // paused before listening. A trail of recognizer events is kept and shown in small print when nothing was heard.
+  let silence = null, cap = null;
   mic.onclick = () => {
     if (root.dataset.locked) return;
     if (rec) { try { rec.stop(); } catch (e) {} return; }
-    try { speechSynthesis.cancel(); } catch (e) {}
-    const SR = getSR(); rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 3; rec.continuous = false;
-    let best = null, gotFinal = false;
-    mic.classList.add('on'); note.textContent = 'מקשיבה... לדבר עכשיו'; heardP.textContent = '';
+    try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) {}
+    try { if (typeof actx !== 'undefined' && actx && actx.state === 'running') actx.suspend(); } catch (e) {}
+    const SR = getSR(); rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 3; rec.continuous = true;
+    let best = null, err = '';
+    const trail = [], t0 = Date.now(), mark = (x) => trail.push(x + '@' + ((Date.now() - t0) / 1000).toFixed(1));
+    ['start', 'audiostart', 'soundstart', 'speechstart', 'speechend', 'soundend', 'audioend'].forEach((ev) => rec.addEventListener(ev, () => mark(ev.replace('start', '+').replace('end', '-'))));
+    const stopSoon = (ms) => { clearTimeout(silence); silence = setTimeout(() => { try { rec && rec.stop(); } catch (e) {} }, ms); };
+    mic.classList.add('on'); note.textContent = 'מקשיבה... לדבר עכשיו, ולסיום ללחוץ שוב על המיקרופון'; heardP.textContent = '';
+    clearTimeout(cap); cap = setTimeout(() => { try { rec && rec.stop(); } catch (e) {} }, 12000);
     rec.onresult = (e) => {
-      const r = e.results[e.results.length - 1];
+      mark('result');
+      let text = '', alts = [];
+      for (let i = 0; i < e.results.length; i++) text += ' ' + e.results[i][0].transcript;
+      const last = e.results[e.results.length - 1];
+      alts.push(text.trim());
+      for (let a = 1; a < last.length; a++) {
+        let t = ''; for (let i = 0; i < e.results.length - 1; i++) t += ' ' + e.results[i][0].transcript;
+        alts.push((t + ' ' + last[a].transcript).trim());
+      }
       let top = null;
-      for (let a = 0; a < r.length; a++) {
-        const mask = heardMask(target, sayWords(r[a].transcript)), score = mask.filter(Boolean).length / target.length;
-        if (!top || score > top.score) top = { mask, score, text: r[a].transcript };
+      for (const t of alts) {
+        const mask = heardMask(target, sayWords(t)), score = mask.filter(Boolean).length / target.length;
+        if (!top || score > top.score) top = { mask, score, text: t };
       }
       best = top; heardP.textContent = '"' + top.text + '"'; show(top.mask);
-      if (r.isFinal) gotFinal = true;
+      stopSoon(top.score >= 1 ? 400 : 1600);
     };
     rec.onerror = (e) => {
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { micBlocked = true; rec = null; mic.classList.remove('on'); selfMode('האייפון לא נתן גישה למיקרופון. אפשר לאשר את זה בהגדרות של Safari. בינתיים: להקשיב, להגיד בקול, וללחוץ למטה.'); }
+      err = e.error; mark('error:' + e.error);
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { micBlocked = true; }
     };
     rec.onend = () => {
+      mark('end'); clearTimeout(silence); clearTimeout(cap);
       mic.classList.remove('on'); rec = null;
-      if (micBlocked || root.dataset.locked) return;
-      if (!best) { note.textContent = 'לא שמעתי כלום. ללחוץ שוב על המיקרופון ולדבר קרוב לטלפון.'; return; }
-      tries++;
+      try { if (typeof actx !== 'undefined' && actx && actx.state === 'suspended') actx.resume(); } catch (e) {}
+      if (root.dataset.locked) return;
+      if (micBlocked) return selfMode(err === 'service-not-allowed'
+        ? 'כדי שהאייפון יקשיב צריך להפעיל הכתבה: הגדרות ← כללי ← מקלדת ← הפעלת הכתבה. בינתיים: להקשיב, להגיד בקול, וללחוץ למטה.'
+        : 'האייפון לא נתן גישה למיקרופון. אפשר לאשר את זה בהגדרות ← Safari ← מיקרופון. בינתיים: להקשיב, להגיד בקול, וללחוץ למטה.');
+      if (!best) {
+        emptyTries++;
+        if (emptyTries >= 3) { micBlocked = true; return selfMode(`הטלפון לא מצליח לשמוע כרגע, אז ממשיכים בלי בדיקה: להקשיב, להגיד בקול, וללחוץ למטה.<br><small class="trail" dir="ltr">${trail.join(' ')}</small>`); }
+        note.innerHTML = `לא שמעתי כלום. ללחוץ שוב על המיקרופון, לחכות שיהפוך לאדום, ולדבר קרוב לטלפון.<br><small class="trail" dir="ltr">${trail.join(' ')}</small>`;
+        return;
+      }
+      emptyTries = 0; tries++;
       show(best.mask);
       if (best.score >= 0.8) { note.textContent = 'נשמע מצוין!'; lock(root); done(true); }
       else if (tries < 3) { note.textContent = tries === 1 ? 'כמעט. המילים באדום לא נקלטו. להקשיב לרמקול ולנסות שוב.' : 'עוד ניסיון אחד. לאט וברור, מילה אחרי מילה.'; }
